@@ -11,6 +11,7 @@ export default function Calculator() {
     memory,
     inputNumber,
     inputOperation,
+    inputParenthesis,
     calculate,
     clear,
     clearEntry,
@@ -154,7 +155,7 @@ export default function Calculator() {
     className?: string;
     variant?: 'default' | 'operation' | 'equals' | 'clear' | 'memory' | 'scientific';
   }) => {
-    const baseClasses = 'h-12 rounded-lg font-semibold transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800';
+    const baseClasses = 'h-12 rounded-lg font-semibold transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800 border border-slate-300 dark:border-transparent';
     
     const variants = {
       default: 'bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-600',
@@ -214,10 +215,10 @@ export default function Calculator() {
             <Button variant="memory" onClick={() => memoryRecall() && inputNumber(memoryRecall().toString())}>MR</Button>
             <Button variant="memory" onClick={() => memoryAdd(parseFloat(display))}>M+</Button>
             <Button variant="memory" onClick={() => memorySubtract(parseFloat(display))}>M-</Button>
-            <Button variant="clear" onClick={clearEntry}>
+            <Button variant="clear" onClick={clearEntry} className="flex items-center justify-center">
               <Delete className="w-4 h-4" />
             </Button>
-            <Button variant="clear" onClick={clear}>
+            <Button variant="clear" onClick={clear} className="flex items-center justify-center">
               <RotateCcw className="w-4 h-4" />
             </Button>
           </ButtonGrid>
@@ -317,7 +318,9 @@ export default function Calculator() {
                 
                 {/* Constants */}
                 <Button variant="scientific" onClick={() => handleScientificFunction('e')}>e</Button>
-                <div className="col-span-3"></div>
+                <Button variant="scientific" onClick={() => inputParenthesis('(')}>(</Button>
+                <Button variant="scientific" onClick={() => inputParenthesis(')')}>)</Button>
+                <div className="col-span-1"></div>
               </ButtonGrid>
             </div>
           )}

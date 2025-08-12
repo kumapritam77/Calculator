@@ -51,6 +51,7 @@ export interface CalculatorState {
   
   // Calculator operations
   inputNumber: (num: string) => void;
+  inputParenthesis: (p: string) => void;
   inputOperation: (nextOperation: string) => void;
   calculate: () => void;
   clear: () => void;
@@ -127,86 +128,88 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       display: state.display === '0' ? num : state.display + num
     };
   }),
-  
-  inputOperation: (nextOperation) => {
-    const { display, operation, previousResult, waitingForOperand } = get();
-    const inputValue = parseFloat(display);
-    
-    if (previousResult === '') {
-      set({
-        previousResult: display,
-        waitingForOperand: true,
-        operation: nextOperation
-      });
-    } else if (operation && !waitingForOperand) {
-      const currentResult = parseFloat(previousResult);
-      const newResult = calculate(currentResult, inputValue, operation);
-      
-      set({
-        display: String(newResult),
-        previousResult: String(newResult),
-        waitingForOperand: true,
-        operation: nextOperation
-      });
-    } else {
-      set({
-        operation: nextOperation,
-        waitingForOperand: true
-      });
+
+  inputParenthesis: (p) => set((state) => {
+    if (state.waitingForOperand) {
+        return {
+            display: p,
+            waitingForOperand: false,
+        };
     }
-  },
+
+    return {
+        display: state.display === '0' ? p : state.display + p,
+    };
+  }),
+  
+  inputOperation: (op) => set((state) => {
+    if (state.waitingForOperand && state.display !== '(') {
+      return {
+        ...state,
+        display: state.previousResult + op,
+        operation: op,
+        waitingForOperand: false,
+      };
+    }
+
+    const lastChar = state.display.slice(-1);
+    if (['+', '-', '×', '÷'].includes(lastChar)) {
+      return {
+        ...state,
+        display: state.display.slice(0, -1) + op,
+        operation: op,
+      };
+    }
+
+    return {
+      ...state,
+      display: state.display + op,
+      operation: op,
+      waitingForOperand: false,
+    };
+  }),
   
   calculate: () => {
-    const { display, operation, previousResult } = get();
-    const inputValue = parseFloat(display);
-    const currentResult = parseFloat(previousResult);
-    
-    if (operation && previousResult !== '') {
-      const newResult = calculate(currentResult, inputValue, operation);
-      const expression = `${previousResult} ${operation} ${display}`;
-      
-      // Add to history
+    const { display } = get();
+    try {
+      const result = evaluate(display);
       get().addToHistory({
-        expression,
-        result: String(newResult),
-        type: 'basic'
+        expression: display,
+        result: String(result),
+        type: 'basic',
       });
-      
       set({
-        display: String(newResult),
-        previousResult: '',
+        display: String(result),
+        previousResult: String(result),
         operation: null,
-        waitingForOperand: true
+        waitingForOperand: true,
       });
+    } catch {
+      set({ display: 'Error' });
     }
   },
-  
+
   clear: () => set({
     display: '0',
     previousResult: '',
     operation: null,
-    waitingForOperand: false
+    waitingForOperand: false,
   }),
-  
-  clearEntry: () => set({ display: '0' })
+
+  clearEntry: () => set({ display: '0' }),
 }));
 
 // Helper function for calculations
-function calculate(firstOperand: number, secondOperand: number, operation: string): number {
-  switch (operation) {
-    case '+':
-      return firstOperand + secondOperand;
-    case '-':
-      return firstOperand - secondOperand;
-    case '×':
-    case '*':
-      return firstOperand * secondOperand;
-    case '÷':
-    case '/':
-      return firstOperand / secondOperand;
-    case '=':
-      return secondOperand;
-    default:
-      return secondOperand;
+function evaluate(expression: string): number {
+  // Replace '×' with '*' and '÷' with '/' for evaluation
+  const sanitizedExpression = expression.replace(/×/g, '*').replace(/÷/g, '/');
+
+  // This is a simple and unsafe evaluator. For a real-world application,
+  // a proper parser and evaluator library should be used.
+  try {
+    return new Function(`return ${sanitizedExpression}`)();
+  } catch (error) {
+    console.error("Evaluation error:", error);
+    return NaN;
   }
 }
