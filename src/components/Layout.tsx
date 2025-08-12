@@ -9,11 +9,11 @@ interface LayoutProps {
 }
 
 const tabs = [
-  { id: 'calculator', label: 'Calculator', icon: Calculator, path: '/' },
-  { id: 'currency', label: 'Currency', icon: DollarSign, path: '/currency' },
-  { id: 'units', label: 'Units', icon: Ruler, path: '/units' },
-  { id: 'history', label: 'History', icon: History, path: '/history' },
-  { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
+  { id: 'calculator', label: 'Calculator', icon: Calculator, path: '/app' },
+  { id: 'currency', label: 'Currency', icon: DollarSign, path: '/app/currency' },
+  { id: 'units', label: 'Units', icon: Ruler, path: '/app/units' },
+  { id: 'history', label: 'History', icon: History, path: '/app/history' },
+  { id: 'settings', label: 'Settings', icon: Settings, path: '/app/settings' },
 ];
 
 export default function Layout({ children }: LayoutProps) {
