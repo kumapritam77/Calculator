@@ -204,9 +204,14 @@ export default function Calculator() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Basic Calculator */}
         <div>
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">
-            Basic Calculator
-          </h3>
+          <div className="flex items-center space-x-2 mb-4">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              Basic Calculator
+            </h3>
+            <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-2 py-1 rounded-full text-xs font-bold">
+              AI-Powered
+            </span>
+          </div>
           
           {/* Memory and Clear Row */}
           <ButtonGrid className="grid-cols-6 mb-2">
